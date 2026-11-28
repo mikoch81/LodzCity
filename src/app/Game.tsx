@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { botMove, cheapest } from "@/engine/ai";
 import { ADJ, CARDS, DISTRICTS, DISTRICT_BY_ID, type CardDef, type Color, type Permanent } from "@/engine/data";
 import {
@@ -15,7 +15,7 @@ import { Terrain } from "./Terrain";
 import { BOARD, CELLS } from "./boardGeo";
 
 const COLOR_NAME: Record<Color, string> = { przemysl: "Przemysł", wladza: "Władza", kultura: "Kultura", nedza: "Nędza" };
-const PLAYER_COLORS = ["#d9a441", "#7fb2d9", "#c97a9a", "#8fc28a"];
+export const PLAYER_COLORS = ["#d9a441", "#7fb2d9", "#c97a9a", "#8fc28a"];
 
 // [full text on a big card / tooltip, short label on a small card]
 const PERM: Record<Permanent, [string, string]> = {
@@ -115,6 +115,9 @@ type BoardProps = {
   seat: number;
   onAction: (a: Action) => Promise<string | null> | string | null; // returns an error message or null
   onExit: () => void;
+  /** online only: extra buttons for the top menu (chat, voice) and a panel floating over the table */
+  tools?: ReactNode;
+  overlay?: ReactNode;
 };
 
 const FULL = { x: 0, y: 0, w: BOARD.w };
@@ -172,7 +175,7 @@ function usePanZoom() {
   return { viewBox: `${v.x} ${v.y} ${v.w} ${v.w * AR}`, zoomed, reset: () => setV(FULL), handlers };
 }
 
-export function Board({ s, seat, onAction, onExit }: BoardProps) {
+export function Board({ s, seat, onAction, onExit, tools, overlay }: BoardProps) {
   const [mode, setMode] = useState<Mode>("none");
   const zoom = usePanZoom();
   const [anim, setAnim] = useAnimPref();
@@ -433,6 +436,7 @@ export function Board({ s, seat, onAction, onExit }: BoardProps) {
           <small>{s.finalTurns !== null ? "ostatnia kolejka!" : `talia: ${s.deck.length}`}</small>
         </div>
         <nav className={`${css.plaque} ${css.tools}`} aria-label="Menu">
+          {tools}
           <button type="button" className={css.knob} onClick={() => setDrawer(drawer === "log" ? null : "log")} aria-expanded={drawer === "log"} aria-label="Kronika" data-tip="Kronika">K</button>
           <button type="button" className={css.knob} onClick={() => setDrawer(drawer === "help" ? null : "help")} aria-expanded={drawer === "help"} aria-label="Jak grać" data-tip="Jak grać">?</button>
           <button type="button" className={css.knob} onClick={() => setAnim(!anim)} aria-pressed={anim} aria-label="Animacje" data-tip={`Animacje: ${anim ? "wł." : "wył."}`}>{anim ? "A" : "a"}</button>
@@ -720,6 +724,8 @@ export function Board({ s, seat, onAction, onExit }: BoardProps) {
           )}
         </div>
       )}
+
+      {overlay}
 
       {s.phase === "over" && ranked && (
         <div className={css.modal} role="dialog" aria-label="Koniec gry">
