@@ -63,7 +63,7 @@ export default function Online({ id }: { id: string }) {
   if (v.seat < 0) return <Join started={!!v.state} full={v.players.length >= 4} onJoin={(name) => call({ op: "join", name })} />;
 
   if (!v.state) {
-    return <Lobby v={v} onStart={(bots, level) => call({ op: "start", bots, level })} talk={talk && <TalkPanel t={talk} name={me} inline withSpeakers />} />;
+    return <Lobby v={v} onStart={(bots, level) => call({ op: "start", bots, level })} talk={talk && <TalkPanel t={talk} name={me} seat={v.seat} inline withSpeakers />} />;
   }
 
   return (
@@ -72,7 +72,7 @@ export default function Online({ id }: { id: string }) {
       onAction={(action: Action) => call({ op: "move", action })}
       onExit={() => (location.href = "/")}
       tools={talk && <TalkKnobs t={talk} open={chat} setOpen={setChat} knob={css.knob} name={me} />}
-      overlay={talk && chat && <TalkPanel t={talk} name={me} onClose={() => setChat(false)} />}
+      overlay={talk && chat && <TalkPanel t={talk} name={me} seat={v.seat} onClose={() => setChat(false)} />}
     />
   );
 }

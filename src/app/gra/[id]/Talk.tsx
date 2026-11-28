@@ -242,7 +242,7 @@ function Audio({ stream }: { stream: MediaStream }) {
 }
 
 /** Chat history, quick phrases, message box and the voice controls. `inline` = part of the lobby page, otherwise a floating panel. */
-export function TalkPanel({ t, name, onClose, inline, withSpeakers }: { t: Talk; name: string; onClose?: () => void; inline?: boolean; withSpeakers?: boolean }) {
+export function TalkPanel({ t, name, seat, onClose, inline, withSpeakers }: { t: Talk; name: string; seat: number; onClose?: () => void; inline?: boolean; withSpeakers?: boolean }) {
   const [text, setText] = useState("");
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [t.msgs.length]);
@@ -257,7 +257,7 @@ export function TalkPanel({ t, name, onClose, inline, withSpeakers }: { t: Talk;
       {onClose && <button type="button" className={tk.close} onClick={onClose} aria-label="Zamknij">×</button>}
       <h2>Rozmowa</h2>
       <p className={tk.here}>
-        W pokoju: <b>{name}</b>{t.peers.map((p) => <span key={p.key}>, <b style={{ color: PLAYER_COLORS[p.seat] }}>{p.name}</b></span>)}
+        W pokoju: <b>{name}</b>{t.peers.filter((p, i, a) => p.seat !== seat && a.findIndex((q) => q.seat === p.seat) === i).map((p) => <span key={p.key}>, <b style={{ color: PLAYER_COLORS[p.seat] }}>{p.name}</b></span>)}
       </p>
 
       {t.canVoice && (
