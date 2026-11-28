@@ -1,0 +1,66 @@
+/* Room chat and voice, in the table's style: dark wood plaque, gold rim, paper text. */
+.panel {
+  position: absolute; z-index: 45; top: calc(var(--topH) + var(--pad) * 2); right: var(--pad);
+  width: min(380px, calc(100% - var(--pad) * 2)); max-height: calc(100% - var(--topH) - var(--pad) * 3);
+  display: flex; flex-direction: column; gap: 10px; padding: 14px 16px;
+  background: linear-gradient(180deg, #2e2119, #1b130e); border: 1px solid var(--gold); border-radius: 10px; box-shadow: 0 12px 40px #000e;
+  font-size: 0.9rem;
+}
+.inline { position: static; width: 100%; max-height: min(460px, 60dvh); box-shadow: 0 6px 20px #000b; }
+.panel h2 { font-size: 1.35rem; line-height: 1; }
+.close { position: absolute; top: 8px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--gold-dim); background: #140e0a; color: var(--gold); font-size: 1.2rem; line-height: 1; }
+.here { color: #b5a48f; font-size: 0.8rem; }
+.here b { color: var(--paper); font-weight: 600; }
+
+.voice { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px; border: 1px solid var(--gold-dim); border-radius: 8px; background: #140e0a99; }
+.voice > button, .form button {
+  border: 1px solid #f1d58c; border-radius: 6px; padding: 5px 10px; font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 0.95rem;
+  color: #2a1a08; background: linear-gradient(180deg, #f3dc98, #c9a24a 52%, #9a7832); box-shadow: inset 0 1px 0 #fff9, 0 2px 4px #000a;
+}
+.voice > button[aria-pressed="false"] { background: linear-gradient(180deg, #e7a08f, #9b3b2a); color: var(--paper); }
+.voices { flex-basis: 100%; list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; }
+.voices small { color: #b5a48f; }
+.bad { color: #ff9b8a !important; font-size: 0.8rem; }
+
+.msgs { flex: 1 1 auto; min-height: 90px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; scrollbar-width: thin; }
+.msgs li { display: grid; grid-template-columns: 1fr auto; gap: 0 8px; padding: 5px 8px; border-radius: 6px; background: #f2e8d50d; border-left: 2px solid var(--gold-dim); }
+.msgs li.mine { background: #c9a24a1f; border-left-color: var(--gold); }
+.msgs b { font-family: var(--font-display), Georgia, serif; font-size: 0.92rem; }
+.msgs time { color: #8f7f6c; font-size: 0.72rem; align-self: center; }
+.msgs span { grid-column: 1 / -1; color: #eadcc4; overflow-wrap: anywhere; }
+.msgs li.empty { display: block; color: #8f7f6c; border: none; background: none; font-style: italic; }
+
+.quick { display: flex; flex-wrap: wrap; gap: 5px; }
+.quick button { padding: 3px 9px; border-radius: 12px; border: 1px solid var(--gold-dim); background: #140e0a; color: var(--paper); font-size: 0.78rem; }
+.quick button:hover { border-color: var(--gold); color: #ffe9a8; }
+.form { display: flex; gap: 6px; }
+.form input { flex: 1; min-width: 0; padding: 7px 9px; border-radius: 6px; border: 1px solid var(--gold-dim); background: #140e0a; color: var(--paper); font: inherit; }
+.form input:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+
+/* top-menu buttons */
+.badged { position: relative; }
+.badge {
+  position: absolute; top: -5px; right: -6px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px;
+  background: var(--przemysl); color: var(--paper); border: 1px solid var(--paper); font-family: var(--font-body), sans-serif; font-size: 0.65rem; line-height: 15px; font-weight: 700;
+}
+.live { border-color: var(--kultura) !important; box-shadow: 0 0 0 2px #2f5d5099, 0 0 10px #4fae8f88; }
+.pop {
+  position: fixed; z-index: 50; top: calc(env(safe-area-inset-top) + 84px); right: 14px; max-width: min(340px, calc(100vw - 28px));
+  padding: 8px 12px; text-align: left; border-radius: 8px; border: 1px solid var(--gold); background: #1b130ef2; color: var(--paper);
+  font-size: 0.88rem; box-shadow: 0 8px 24px #000c; animation: pop 0.25s ease-out;
+}
+.pop b { font-family: var(--font-display), Georgia, serif; }
+@keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+
+/* phone upright: the panel takes the whole table, like the other drawers */
+@media (orientation: portrait) and (max-width: 1000px), (max-width: 700px) {
+  .panel:not(.inline) { top: var(--pad); bottom: var(--pad); max-height: none; }
+  .pop { top: calc(env(safe-area-inset-top) + 58px); }
+}
+/* phone sideways: little height, so the panel spans it and the quick phrases scroll */
+@media (orientation: landscape) and (max-height: 600px) {
+  .panel:not(.inline) { top: var(--pad); bottom: var(--pad); max-height: none; padding: 10px 12px; gap: 6px; }
+  .quick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; }
+  .quick button { flex: none; }
+  .pop { top: calc(env(safe-area-inset-top) + 44px); }
+}

@@ -1,15 +1,13 @@
 "use client";
 
-import { createClient } from "@supabase/supabase-js";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import type { Action, BotLevel } from "@/engine/engine";
 import type { GameView } from "@/server/games";
 import { Board } from "../../Game";
 import css from "../../Game.module.css";
-
-const URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { sb } from "./supabase";
+import { TalkKnobs, TalkPanel, useTalk } from "./Talk";
 
 export default function Online({ id }: { id: string }) {
   const key = `fabrykant:${id}`;
@@ -40,14 +38,13 @@ export default function Online({ id }: { id: string }) {
     let alive = true;
     const refresh = () => alive && call().then((e) => e && setErr(e));
     refresh();
-    const t = setInterval(refresh, URL && ANON ? 15000 : 2000);
+    const t = setInterval(refresh, sb ? 15000 : 2000);
     let stop = () => {};
-    if (URL && ANON) {
-      const sb = createClient(URL, ANON);
+    if (sb) {
       const ch = sb.channel(`game-${id}`)
         .on("postgres_changes", { event: "*", schema: "public", table: "game_versions", filter: `game_id=eq.${id}` }, refresh)
         .subscribe();
-      stop = () => void sb.removeChannel(ch);
+      stop = () => void sb!.removeChannel(ch);
     }
     return () => {
       alive = false;
@@ -56,17 +53,26 @@ export default function Online({ id }: { id: string }) {
     };
   }, [id, call, token]);
 
+  const seated = !!v && v.seat >= 0;
+  const me = seated ? v.players[v.seat] : "";
+  const talk = useTalk(seated ? id : "", me, v?.seat ?? 0);
+  const [chat, setChat] = useState(false);
+
   if (!v) return <main className={css.menu}><div className={css.menuCol}><div className={`${css.plaque} ${css.setup}`}><p>{err || "Ładowanie…"}</p></div></div></main>;
 
   if (v.seat < 0) return <Join started={!!v.state} full={v.players.length >= 4} onJoin={(name) => call({ op: "join", name })} />;
 
-  if (!v.state) return <Lobby v={v} onStart={(bots, level) => call({ op: "start", bots, level })} />;
+  if (!v.state) {
+    return <Lobby v={v} onStart={(bots, level) => call({ op: "start", bots, level })} talk={talk && <TalkPanel t={talk} name={me} inline withSpeakers />} />;
+  }
 
   return (
     <Board
       s={v.state} seat={v.seat}
       onAction={(action: Action) => call({ op: "move", action })}
       onExit={() => (location.href = "/")}
+      tools={talk && <TalkKnobs t={talk} open={chat} setOpen={setChat} knob={css.knob} name={me} />}
+      overlay={talk && chat && <TalkPanel t={talk} name={me} onClose={() => setChat(false)} />}
     />
   );
 }
@@ -88,7 +94,7 @@ function Join({ started, full, onJoin }: { started: boolean; full: boolean; onJo
   );
 }
 
-function Lobby({ v, onStart }: { v: GameView; onStart: (bots: number, level: BotLevel) => Promise<string | null> }) {
+function Lobby({ v, onStart, talk }: { v: GameView; onStart: (bots: number, level: BotLevel) => Promise<string | null>; talk: ReactNode }) {
   const free = 4 - v.players.length;
   const [bots, setBots] = useState(v.players.length === 1 ? 1 : 0);
   const [level, setLevel] = useState<BotLevel>("medium");
@@ -128,6 +134,6 @@ function Lobby({ v, onStart }: { v: GameView; onStart: (bots: number, level: Bot
         <p className={css.muted}>Czekamy, aż gospodarz zacznie grę.</p>
       )}
       {err && <p className={css.error} role="alert">{err}</p>}
-    </div></div></main>
+    </div>{talk}</div></main>
   );
 }
