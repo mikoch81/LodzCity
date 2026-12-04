@@ -65,10 +65,13 @@ const TYPE_ICON: Record<Color, string> = {
 };
 const TypeIcon = ({ c }: { c: Color }) => <svg viewBox="0 0 24 24" className={css.typeIco} aria-hidden><path d={TYPE_ICON[c]} fill="currentColor" /></svg>;
 
-/** Gilt fletched arrow between what you pay and what you get. */
+/** Secession (Art Nouveau) ornament between what you pay and what you get: a whiplash stem with a curl, ending in a lily-leaf point. */
 const Arrow = () => (
-  <svg viewBox="0 0 26 12" className={css.arrow} aria-label="daje">
-    <path d="M1 2l5 4-5 4 2-4zM5 5.2h12.5v1.6H5zM16 1.2L25 6l-9 4.8 2.2-4.8z" fill="currentColor" />
+  <svg viewBox="0 0 30 12" className={css.arrow} aria-label="daje">
+    <path d="M5.2 7.6C3 8.6 1.2 7.2 1.8 5.4c.6-1.6 2.9-1.5 3.2.1M5 5.8c3.4-3.6 6.6 2.6 10.6.4 1-.5 1.7-1 2.4-1.2" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" />
+    <path d="M17.4 2.6c3.4.4 7.4 1.8 11.2 3.4-3.8 1.6-7.8 3-11.2 3.4 1.5-1.1 2.2-2.2 2.2-3.4s-.7-2.3-2.2-3.4z" fill="currentColor" />
+    <path d="M20.2 6h5.6" stroke="#fff6d8" strokeOpacity="0.7" strokeWidth="0.5" strokeLinecap="round" />
+    <circle cx="10.4" cy="3.2" r="0.9" fill="currentColor" />
   </svg>
 );
 
