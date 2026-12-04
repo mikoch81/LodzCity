@@ -485,6 +485,7 @@
 .res { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .res .ico, .res .cardIco { width: 1em !important; height: 1em !important; }
 .res .cardIco { width: 0.74em !important; }
+.res .loanIco { width: 1.5em !important; height: 1em !important; border-radius: 2px !important; }
 .arrow { width: 1.75em; height: 0.7em; flex: none; color: #9a6a1e; filter: drop-shadow(0 1px 0 #fff6d8) drop-shadow(0 -0.5px 0 #5a3a0e66); }
 .flips, .effNote { font-size: 0.56rem; letter-spacing: 0.02em; color: #6b5a48; text-align: center; }
 .flipMark { color: #7a5a24; font-size: 0.9em; }

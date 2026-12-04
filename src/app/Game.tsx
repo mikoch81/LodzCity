@@ -43,7 +43,7 @@ function runText(d: CardDef): string {
   return `${perm ? perm + "\n" : ""}Uruchom: płacisz ${cost} → ${eff}${flips ? "\nZużywa się: po uruchomieniu gaśnie, dopóki jej nie przykryjesz" : ""}`;
 }
 
-type Res = "money" | "pp" | "poverty" | "card" | "track";
+type Res = "money" | "pp" | "poverty" | "card" | "track" | "loan";
 /** A number with its resource icon: the same coin, star and patch the stats bar uses. */
 function Ico({ k, n, c }: { k: Res; n: string | number; c?: Color }) {
   return (
@@ -51,7 +51,7 @@ function Ico({ k, n, c }: { k: Res; n: string | number; c?: Color }) {
       {n}
       {k === "card" ? <i className={css.cardIco} style={c ? { borderColor: `var(--${c})` } : undefined} />
         : k === "track" ? <i className={css.railIco} />
-        : <i className={`${fx[k]} ${css.ico}`} />}
+        : <i className={`${fx[k]} ${css.ico} ${k === "loan" ? css.loanIco : ""}`} />}
     </span>
   );
 }
@@ -75,13 +75,20 @@ const Arrow = () => (
   </svg>
 );
 
+/** Permanent bonuses drawn as icons (the tooltip keeps the words). */
+const PERM_ICONS: Partial<Record<Permanent, ReactNode>> = {
+  loanRepay12: <span className={css.eq}><Ico k="loan" n="" /><Arrow /><Ico k="money" n={12} /></span>,
+  landDiscount: <span className={css.eq}><small className={css.per}>grunt</small><Ico k="money" n="−1" /></span>,
+  ppPerIndustry: <span className={css.eq}><Ico k="pp" n="+1" /><small className={css.per}>za</small><Ico k="card" n={1} c="przemysl" /></span>,
+};
+
 /** One labelled line on the card: when (label) and what (body). */
 const Row = ({ l, children }: { l: string; children: ReactNode }) => <span className={css.row}><span className={css.rowL}>{l}</span><span className={css.rowB}>{children}</span></span>;
 
 /** The card's rules as labelled lines: run (pay ➜ get), permanent bonus, event or dead card. */
 function Effect({ d, small }: { d: CardDef; small?: boolean }) {
   if (d.event) return <Row l="Zdarzenie"><span className={css.effNote}>strajk rodów z 8+ Nędzy</span></Row>;
-  const perm = d.permanent && <Row l="Stale"><span className={css.perm}>{PERM[d.permanent][small ? 1 : 0]}</span></Row>;
+  const perm = d.permanent && <Row l="Stale">{PERM_ICONS[d.permanent] ?? <span className={css.perm}>{PERM[d.permanent][small ? 1 : 0]}</span>}</Row>;
   if (!d.run) return perm || (d.color === "nedza" ? <><Row l="W ręce"><span className={css.eq}><span className={css.bad}><Ico k="poverty" n="+1" /></span></span></Row>{!small && <span className={css.flips}>co Uruchom i na koniec gry; pozbądź się, płacąc nią</span>}</> : null);
   const { pay, effect: e, flips } = d.run;
   return (
