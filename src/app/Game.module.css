@@ -106,7 +106,7 @@
 .stack { position: relative; display: flex; flex-direction: column; }
 /* every empire card the same size: fill the grid cell, name always two lines, foot on one line */
 .stack > .card { flex: 1; }
-.stack .cardName { height: 2.05em; overflow: hidden; }
+.stack .cardName { height: 2.35em; overflow: hidden; }
 .count { position: absolute; right: 4px; top: 40%; background: var(--ink); color: var(--gold); border: 1px solid var(--gold-dim); font-size: 0.7rem; font-weight: 700; padding: 0 6px; border-radius: 8px; }
 .blocked { position: absolute; left: 50%; top: 30%; translate: -50% 0; rotate: -8deg; background: var(--przemysl); color: var(--paper); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 1px 8px; border: 1px solid var(--paper); }
 .lastLog { margin: 0; padding: 8px 12px; font-size: 0.8rem; color: #cbbba8; line-height: 1.35; max-height: 4.2em; overflow: hidden; }
@@ -405,8 +405,8 @@
 .small .typeIco { width: 10px; height: 10px; }
 .small .era { font-size: 0.66rem; padding: 0 3px; }
 
-.cardName { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; line-height: 1; padding: 2px 7px 0; min-height: 2.05em; display: flex; align-items: center; }
-.small .cardName { font-size: 0.8rem; padding: 1px 4px 0; min-height: 2.05em; max-height: 2.05em; overflow: hidden; align-items: flex-start; }
+.cardName { font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 1.1rem; line-height: 1.1; letter-spacing: 0.005em; padding: 2px 6px 1px; min-height: 2.35em; display: flex; align-items: center; justify-content: center; text-align: center; text-wrap: balance; }
+.small .cardName { font-size: 0.82rem; padding: 1px 4px; min-height: 2.35em; max-height: 2.35em; overflow: hidden; }
 
 /* illustration window, full colour; without art an engraved crosshatch in the deck colour */
 .art {
@@ -443,7 +443,7 @@
 .cardText { display: flex; flex-direction: column; gap: 3px; padding: 2px 5px 0; flex: 1; }
 .small .cardText { padding: 1px 3px 0; gap: 2px; }
 /* labelled rule: WHEN on the left, WHAT on the right */
-.row { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; } /* label above, so the whole width is free for the equation */
+.row { display: flex; flex-direction: column; align-items: center; gap: 1px; } /* label above, so the whole width is free for the equation */
 .rowL { font-size: 0.47rem; font-weight: 700; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; color: var(--c); filter: brightness(0.85); }
 .rowB { min-width: 0; display: flex; }
 .small .row { align-items: center; gap: 0; }
@@ -455,7 +455,7 @@
 .stack .cost { display: none; } /* already built: the build cost no longer matters */
 /* small cards wide enough (phone Imperium, big screens) keep their labels */
 .small { container-type: inline-size; }
-@container (min-width: 150px) { .small .row { gap: 1px; align-items: flex-start; } .small .rowL { display: block; } .small .rowB { justify-content: flex-start; } }
+@container (min-width: 150px) { .small .row { gap: 1px; } .small .rowL { display: block; } .small .rowB { justify-content: flex-start; } }
 
 /* "Jak grać": a real card with numbered brass pins and the legend beside it */
 .guide { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; margin-top: 8px; }
