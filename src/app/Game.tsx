@@ -56,27 +56,41 @@ function Ico({ k, n, c }: { k: Res; n: string | number; c?: Color }) {
   );
 }
 
-/** The card's run as a small equation: what you pay → what you get. */
+/** Type badge: the same little picture in the ribbon, the tooltip and the guide. */
+const TYPE_ICON: Record<Color, string> = {
+  przemysl: "M3 21V11l5 3v-3l5 3V4h3v4h2V4h3v17z",
+  wladza: "M12 2l10 5v2H2V7zM4 11h3v7H4zm6.5 0h3v7h-3zM17 11h3v7h-3zM2 19h20v3H2z",
+  kultura: "M3 4h6.5A2.5 2.5 0 0112 6.5V20a2 2 0 00-2-2H3zM21 4h-6.5A2.5 2.5 0 0012 6.5V20a2 2 0 012-2h7z",
+  nedza: "M12 2c3.5 5.5 7 9 7 13a7 7 0 01-14 0c0-4 3.5-7.5 7-13z",
+};
+const TypeIcon = ({ c }: { c: Color }) => <svg viewBox="0 0 24 24" className={css.typeIco} aria-hidden><path d={TYPE_ICON[c]} fill="currentColor" /></svg>;
+
+/** One labelled line on the card: when (label) and what (body). */
+const Row = ({ l, children }: { l: string; children: ReactNode }) => <span className={css.row}><span className={css.rowL}>{l}</span><span className={css.rowB}>{children}</span></span>;
+
+/** The card's rules as labelled lines: run (pay ➜ get), permanent bonus, event or dead card. */
 function Effect({ d, small }: { d: CardDef; small?: boolean }) {
-  if (d.event) return <span className={css.effNote}>{small ? "strajk 8+ Nędzy" : "Zdarzenie: strajkują rody z 8+ Nędzy"}</span>;
-  const perm = d.permanent && <span className={css.perm}>{small ? `∞ ${PERM[d.permanent][1]}` : <><b>Stale</b> {PERM[d.permanent][0]}</>}</span>;
-  if (!d.run) return perm || (d.color === "nedza" ? <span className={css.effNote}>martwa karta</span> : null);
+  if (d.event) return <Row l="Zdarzenie"><span className={css.effNote}>strajk rodów z 8+ Nędzy</span></Row>;
+  const perm = d.permanent && <Row l="Stale"><span className={css.perm}>{PERM[d.permanent][small ? 1 : 0]}</span></Row>;
+  if (!d.run) return perm || (d.color === "nedza" ? <><Row l="W ręce"><span className={css.eq}><span className={css.bad}><Ico k="poverty" n="+1" /></span></span></Row>{!small && <span className={css.flips}>co Uruchom i na koniec gry; pozbądź się, płacąc nią</span>}</> : null);
   const { pay, effect: e, flips } = d.run;
   return (
-    <span className={css.effect}>
+    <>
       {perm}
-      <span className={css.eq}>
-        {pay.kind === "money" && <Ico k="money" n={pay.n} />}
-        {(pay.kind === "card" || pay.kind === "culture") && <Ico k="card" n={pay.n} c={pay.kind === "culture" ? "kultura" : undefined} />}
-        <span className={css.arrow}>➜</span>
-        {!!e.money && <Ico k="money" n={`+${e.money}`} />}
-        {!!e.pp && <Ico k="pp" n={`+${e.pp}`} />}
-        {!!e.poverty && <Ico k="poverty" n={minus(e.poverty)} />}
-        {!!e.tracks && <Ico k="track" n={`+${e.tracks}`} />}
-        {flips && small && <span className={css.flipMark}>↻</span>}
-      </span>
-      {flips && !small && <span className={css.flips}>↻ zużywa się</span>}
-    </span>
+      <Row l="Uruchom">
+        <span className={css.eq}>
+          {pay.kind === "money" && <Ico k="money" n={pay.n} />}
+          {(pay.kind === "card" || pay.kind === "culture") && <Ico k="card" n={pay.n} c={pay.kind === "culture" ? "kultura" : undefined} />}
+          <span className={css.arrow}>➜</span>
+          {!!e.money && <Ico k="money" n={`+${e.money}`} />}
+          {!!e.pp && <Ico k="pp" n={`+${e.pp}`} />}
+          {!!e.poverty && <span className={css.good}><Ico k="poverty" n={minus(e.poverty)} /></span>}
+          {!!e.tracks && <Ico k="track" n={`+${e.tracks}`} />}
+          {flips && small && <span className={css.flipMark} aria-label="zużywa się">↻</span>}
+        </span>
+      </Row>
+      {flips && !small && <span className={css.flips}>↻ potem gaśnie, aż ją przykryjesz</span>}
+    </>
   );
 }
 
@@ -90,19 +104,26 @@ function Card({ d, uid, selected, dim, onClick, small, planned }: { d: CardDef; 
       onClick={onClick}
       disabled={!onClick}
       data-tip-title={d.name}
-      data-tip-meta={[COLOR_NAME[d.color], `Epoka ${"I".repeat(d.era)}`, d.color !== "nedza" && `koszt ${d.cost} rb`, d.pp > 0 && `${d.pp} PP`].filter(Boolean).join(" · ")}
+      data-tip-meta={[COLOR_NAME[d.color], `Epoka ${"I".repeat(d.era)}`, d.color !== "nedza" && `budowa ${d.cost} rb + karta tego koloru`, d.pp > 0 && `${d.pp} PP na koniec gry`].filter(Boolean).join(" · ")}
       data-tip={runText(d) || undefined}
       data-tip-note={d.about}
     >
-      <span className={css.art} style={ART.has(d.id) ? { backgroundImage: `url(/cards/${d.id}.webp)` } : undefined}>
-        <span className={css.era}>{"I".repeat(d.era)}</span>
-        {d.color !== "nedza" && <span className={css.cost}>{d.cost}</span>}
+      <span className={css.rib}>
+        <TypeIcon c={d.color} />
+        <span className={css.ribName}>{COLOR_NAME[d.color]}</span>
+        <span className={css.era} aria-label={`Epoka ${d.era}`}>{"I".repeat(d.era)}</span>
       </span>
       <span className={css.cardName}>{d.name}</span>
-      <span className={css.cardText}><Effect d={d} small={small} /></span>
-      <span className={css.cardFoot}>
-        <span>{COLOR_NAME[d.color]}</span>
-        {d.pp > 0 && <span className={css.pp}>{d.pp} PP</span>}
+      <span className={css.art} style={ART.has(d.id) ? { backgroundImage: `url(/cards/${d.id}.webp)` } : undefined}>
+        {d.color !== "nedza" && (
+          <span className={css.cost} aria-label={`Budowa: ${d.cost} rb i karta tego koloru`}>
+            {!small && <small>Budowa</small>}<b>{d.cost}</b><i className={css.cardIco} />
+          </span>
+        )}
+      </span>
+      <span className={css.cardText}>
+        <Effect d={d} small={small} />
+        {d.pp > 0 && <Row l={small ? "Koniec" : "Koniec gry"}><span className={css.eq}><Ico k="pp" n={`+${d.pp}`} />{!small && <small className={css.per}>PP</small>}</span></Row>}
       </span>
     </button>
   );
@@ -175,12 +196,27 @@ function usePanZoom() {
   return { viewBox: `${v.x} ${v.y} ${v.w} ${v.w * AR}`, zoomed, reset: () => setV(FULL), handlers };
 }
 
+/** Districts whose owner changed since the last state, with a counter so their claim effect replays on each purchase. */
+function useFreshClaims(owner: State["owner"]) {
+  const prev = useRef<State["owner"] | null>(null);
+  const [fresh, setFresh] = useState<{ ids: string[]; k: number }>({ ids: [], k: 0 });
+  useEffect(() => {
+    const before = prev.current;
+    prev.current = owner;
+    if (!before) return; // first render (page load, joining online): nothing was just bought
+    const ids = Object.keys(owner).filter((id) => before[id] !== owner[id]);
+    if (ids.length) setFresh((f) => ({ ids, k: f.k + 1 }));
+  }, [owner]);
+  return fresh;
+}
+
 export function Board({ s, seat, onAction, onExit, tools, overlay }: BoardProps) {
   const [mode, setMode] = useState<Mode>("none");
   const zoom = usePanZoom();
   const [anim, setAnim] = useAnimPref();
   const [sound, setSoundOn] = useSoundPref();
   useFxPlayer(s, anim);
+  const fresh = useFreshClaims(s.owner);
   const [error, setError] = useState("");
   // invest
   const [plays, setPlays] = useState<{ card: number; discard?: number; onto?: number }[]>([]);
@@ -449,8 +485,9 @@ export function Board({ s, seat, onAction, onExit, tools, overlay }: BoardProps)
           <Portrait i={seat} big />
           <span className={css.who}>
             <span className={css.name}>{me.name}{me.strike && <em className={css.strike}>strajk</em>}</span>
-            <Stats p={me} i={seat} sc={live[seat]} grow={growth(seat)} wide />
+            {myTurn && <span className={css.yourTurn}>Twoja tura</span>}
           </span>
+          <Stats p={me} i={seat} sc={live[seat]} grow={growth(seat)} wide />
         </div>
         <section className={`${css.plaque} ${css.empire}`} aria-label="Twoje Imperium">
           <h2 className={css.tab}>Twoje Imperium</h2>
@@ -489,6 +526,17 @@ export function Board({ s, seat, onAction, onExit, tools, overlay }: BoardProps)
           style={{ touchAction: zoom.zoomed ? "none" : "pan-y" }} {...zoom.handlers}
         >
           <Terrain />
+          <defs>
+            <radialGradient id="vig" cx="50%" cy="48%" r="72%">
+              <stop offset="0.6" stopColor="#1d1209" stopOpacity="0" />
+              <stop offset="0.85" stopColor="#3a1f0a" stopOpacity="0.32" />
+              <stop offset="1" stopColor="#1d1209" stopOpacity="0.8" />
+            </radialGradient>
+            <linearGradient id="plateG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fbf3df" /><stop offset="1" stopColor="#e4d0a4" /></linearGradient>
+          </defs>
+          <rect x={-5} y={-5} width={130} height={110} fill="url(#vig)" pointerEvents="none" />
+          {/* dark under-line: with the light line on top, borders read on both fields and towns */}
+          {DISTRICTS.map((d) => <polygon key={d.id} points={CELLS[d.id].poly} className={css.cellUnder} />)}
           {DISTRICTS.map((d) => {
             const owner = s.owner[d.id];
             const buyable = myTurn && s.phase === "action" && mode === "buy" && !canBuy(s, seat, d.id);
@@ -559,13 +607,35 @@ export function Board({ s, seat, onAction, onExit, tools, overlay }: BoardProps)
               </g>
             );
           })}
-          {/* names last, so no building hides them */}
-          {DISTRICTS.map((d) => (
-            <g key={d.id} pointerEvents="none">
-              <rect x={d.x - d.name.length * 0.62 - 0.8} y={d.y + 2.6} width={d.name.length * 1.24 + 1.6} height={3} rx={0.6} className={css.plate} />
-              <text x={d.x} y={d.y + 4.8} className={css.label}>{d.name}</text>
-            </g>
-          ))}
+          {/* a purchase: the district floods with the owner's colour, the house seal stamps down, dust rings out */}
+          {anim && fresh.ids.map((id) => {
+            const d = DISTRICT_BY_ID[id], o = s.owner[id];
+            if (o == null) return null;
+            return (
+              <g key={id + fresh.k} pointerEvents="none" style={{ "--c": PLAYER_COLORS[o] } as CSSProperties}>
+                <polygon points={CELLS[id].poly} className={css.claimFlash} />
+                <ellipse cx={d.x} cy={d.y} rx={7} ry={2.6} className={css.dust} />
+                <g transform={`translate(${d.x} ${d.y - 3})`}>
+                  <g className={css.stamp}>
+                    <circle r={3.4} className={css.stampDisc} />
+                    <circle r={2.5} className={css.stampRing} />
+                    <text y={1.25} className={css.stampText}>{s.players[o].name.replace(/^Ród /, "").charAt(0)}</text>
+                  </g>
+                </g>
+              </g>
+            );
+          })}
+          {/* names last, so no building hides them: parchment plates, edged in the owner's colour */}
+          {DISTRICTS.map((d) => {
+            const o = s.owner[d.id];
+            return (
+              <g key={d.id} pointerEvents="none">
+                <rect x={d.x - d.name.length * 0.72 - 1} y={d.y + 2.3} width={d.name.length * 1.44 + 2} height={3.6} rx={0.7} className={css.plate}
+                  style={o != null ? { stroke: PLAYER_COLORS[o], strokeWidth: 0.45 } : undefined} />
+                <text x={d.x} y={d.y + 5} className={css.label}>{d.name}</text>
+              </g>
+            );
+          })}
         </svg>
         </div>
       </div>
@@ -761,13 +831,32 @@ function Stats({ p, i, sc, grow, wide }: { p: State["players"][number]; i: numbe
     [`Ruble (1 PP za ${MONEY_PER_PP} rb)`, sc.money], ["Weksle", sc.loans], ["Nędza", sc.povertyPenalty],
   ] as const;
   const ppTip = parts.filter(([, v]) => v).map(([k, v]) => `${k}: ${v > 0 ? "+" : ""}${minus(v)}`).join("\n") || "Na razie 0 PP.";
+  const povTip = `Każde Uruchom: ${grow >= 0 ? "+" : ""}${minus(grow)} (stosy ${p.empire.length} + ręka ${p.hand.length} − dzielnice ${p.empire.length + p.hand.length - grow}).\nOd ${STRIKE_AT} wybucha Strajk.\nNa koniec: Nędza + karty w ręce, porównane z najbiedniejszym rodem; teraz ${sc.povertyPenalty ? `${minus(sc.povertyPenalty)} PP` : "bez kary"}.`;
+  // wide (my panel): medallions with a big number and a word under it; compact (rivals): icon + number
+  const stat = (ico: ReactNode, v: ReactNode, cap: string, extra?: ReactNode) => wide
+    ? <><span className={css.statIco}>{ico}</span><span className={css.statVal}><b>{v}</b><small>{cap}</small>{extra}</span></>
+    : <>{ico}<b className={css.statNum}>{v}</b></>;
+  const danger = p.poverty >= STRIKE_AT - 3;
   return (
     <span className={`${css.stats} ${wide ? css.wide : ""}`}>
-      <span data-res={`${i}-money`} data-tip-title={`${p.money} rb`} data-tip={`Na koniec gry 1 PP za każde ${MONEY_PER_PP} rb (teraz ${sc.money} PP${p.money % MONEY_PER_PP ? `, do kolejnego brakuje ${MONEY_PER_PP - (p.money % MONEY_PER_PP)} rb` : ""}).`}><i className={`${fx.money} ${css.ico}`} /><Count v={p.money} />{wide && " rb"}</span>
-      <span data-res={`${i}-pp`} data-tip-title={`Wynik: ${sc.total} PP`} data-tip-meta="gdyby gra skończyła się teraz" data-tip={ppTip}><i className={`${fx.pp} ${css.ico}`} /><Count v={sc.total} />{wide && " PP"}</span>
-      <span data-res={`${i}-poverty`} data-tip-title={`Nędza: ${p.poverty}`} data-tip={`Każde Uruchom: ${grow >= 0 ? "+" : ""}${minus(grow)} (stosy ${p.empire.length} + ręka ${p.hand.length} − dzielnice ${p.empire.length + p.hand.length - grow}).\nOd ${STRIKE_AT} wybucha Strajk.\nNa koniec: Nędza + karty w ręce, porównane z najbiedniejszym rodem; teraz ${sc.povertyPenalty ? `${minus(sc.povertyPenalty)} PP` : "bez kary"}.`}><i className={`${fx.poverty} ${css.ico}`} /><Count v={p.poverty} />{wide && " Nędzy"}</span>
-      {(wide || p.loans > 0) && <span data-res={`${i}-loan`} data-tip-title={`Weksle: ${p.loans}`} data-tip={`Bank pożycza ${LOAN} rb, gdy brakuje rubli. Spłata na początku tury; każdy niespłacony to −7 PP.`}><i className={`${fx.loan} ${css.ico}`} /><Count v={p.loans} />{wide && " weksli"}</span>}
-      <span data-tip-title={`Karty w ręce: ${p.hand.length}/${HAND_LIMIT}`} data-tip="Każda karta w ręce to +1 Nędzy przy każdym Uruchom i na koniec gry."><i className={css.cardIco} />{p.hand.length}</span>
+      <span data-res={`${i}-money`} data-tip-title={`${p.money} rb`} data-tip={`Na koniec gry 1 PP za każde ${MONEY_PER_PP} rb (teraz ${sc.money} PP${p.money % MONEY_PER_PP ? `, do kolejnego brakuje ${MONEY_PER_PP - (p.money % MONEY_PER_PP)} rb` : ""}).`}>
+        {stat(<i className={`${fx.money} ${css.ico}`} />, <Count v={p.money} />, "rubli")}
+      </span>
+      <span data-res={`${i}-pp`} data-tip-title={`Wynik: ${sc.total} PP`} data-tip-meta="gdyby gra skończyła się teraz" data-tip={ppTip}>
+        {stat(<i className={`${fx.pp} ${css.ico}`} />, <Count v={sc.total} />, "prestiż")}
+      </span>
+      <span data-res={`${i}-poverty`} className={danger ? css.danger : undefined} data-tip-title={`Nędza: ${p.poverty}`} data-tip={povTip}>
+        {stat(<i className={`${fx.poverty} ${css.ico}`} />, <Count v={p.poverty} />, "Nędza",
+          <span className={css.bar}><span style={{ width: `${Math.min(100, (p.poverty / STRIKE_AT) * 100)}%` }} /></span>)}
+      </span>
+      {(wide || p.loans > 0) && (
+        <span data-res={`${i}-loan`} data-tip-title={`Weksle: ${p.loans}`} data-tip={`Bank pożycza ${LOAN} rb, gdy brakuje rubli. Spłata na początku tury; każdy niespłacony to −7 PP.`}>
+          {stat(<i className={`${fx.loan} ${css.ico}`} />, <Count v={p.loans} />, p.loans === 1 ? "weksel" : "weksli")}
+        </span>
+      )}
+      <span data-tip-title={`Karty w ręce: ${p.hand.length}/${HAND_LIMIT}`} data-tip="Każda karta w ręce to +1 Nędzy przy każdym Uruchom i na koniec gry.">
+        {stat(<i className={css.cardIco} />, <>{p.hand.length}{wide && <span className={css.of}>/{HAND_LIMIT}</span>}</>, "w ręce")}
+      </span>
     </span>
   );
 }
@@ -869,13 +958,14 @@ const SAMPLE = CARDS.find((c) => c.id === "geyer")!;
 function CardGuide() {
   const pins: [string, string, string][] = [
     // [left, top] of the pin, just outside the card edge next to the part it explains, then the explanation
-    ["-7%", "10%", "Epoka (I, II, III). Talia idzie od epoki I do III, więc z czasem przychodzą droższe i mocniejsze karty."],
-    ["107%", "10%", "Koszt inwestycji w rublach. Płacisz go, gdy wykładasz kartę do Imperium (brakujące ruble pożyczy bank na weksel)."],
-    ["107%", "62%", "Nazwa i ilustracja: prawdziwe miejsce lub zjawisko z Łodzi. Najedź na kartę (na telefonie przytrzymaj), by przeczytać jej historię."],
-    ["-7%", "79%", "Działanie przy akcji Uruchom: przed strzałką to, co płacisz (kartka = karta z ręki, z niebieską ramką karta Kultury; moneta = ruble), za strzałką to, co dostajesz (moneta = ruble, gwiazda = PP, szara łata = Nędza, szyny = tory). „↻ Zużywa się” znaczy, że po użyciu karta gaśnie, dopóki nie przykryjesz jej nową. „Stale” działa bez uruchamiania."],
-    ["-7%", "94%", "Kolor. Inwestując, odrzucasz drugą kartę tego samego koloru. Przemysł zarabia, ale stoi podczas Strajku; Władza daje PP i przywileje; Kultura zmniejsza Nędzę; Nędza to martwe karty."],
-    ["107%", "94%", "Punkty Prestiżu, które karta da na koniec gry, jeśli leży w Twoim Imperium (także przykryta)."],
+    ["-7%", "5%", "Typ karty: Przemysł zarabia ruble, ale stoi podczas Strajku; Władza daje PP i przywileje; Kultura zmniejsza Nędzę; Nędza to martwe karty. Inwestując, odrzucasz drugą kartę tego samego typu."],
+    ["107%", "5%", "Epoka (I, II, III). Talia idzie od epoki I do III, więc z czasem przychodzą droższe i mocniejsze karty."],
+    ["-7%", "17%", "Nazwa i ilustracja: prawdziwe miejsce lub zjawisko z Łodzi. Najedź na kartę (na telefonie przytrzymaj), by przeczytać jej historię."],
+    ["107%", "34%", "Budowa: płacisz raz, gdy wykładasz kartę do Imperium. Moneta to ruble (brakujące pożyczy bank na weksel), kartka w kolorze typu to druga karta tego typu, którą odrzucasz."],
+    ["-7%", "77%", "Uruchom: przy każdej akcji Uruchom płacisz to, co przed strzałką (kartka = karta z ręki, z zieloną ramką karta Kultury; moneta = ruble), a dostajesz to, co za strzałką (moneta = ruble, gwiazda = PP, szara łata = Nędza, szyny = tory). „↻ gaśnie” znaczy, że po użyciu karta śpi, dopóki nie przykryjesz jej nową. „Stale” działa bez uruchamiania."],
+    ["-7%", "92%", "Koniec gry: Punkty Prestiżu, które karta da na koniec gry, jeśli leży w Twoim Imperium (także przykryta). To nie jest koszt."],
   ];
+
   return (
     <div className={css.guide}>
       <div className={css.guideCard} aria-hidden>
