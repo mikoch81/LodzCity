@@ -65,6 +65,13 @@ const TYPE_ICON: Record<Color, string> = {
 };
 const TypeIcon = ({ c }: { c: Color }) => <svg viewBox="0 0 24 24" className={css.typeIco} aria-hidden><path d={TYPE_ICON[c]} fill="currentColor" /></svg>;
 
+/** Gilt fletched arrow between what you pay and what you get. */
+const Arrow = () => (
+  <svg viewBox="0 0 26 12" className={css.arrow} aria-label="daje">
+    <path d="M1 2l5 4-5 4 2-4zM5 5.2h12.5v1.6H5zM16 1.2L25 6l-9 4.8 2.2-4.8z" fill="currentColor" />
+  </svg>
+);
+
 /** One labelled line on the card: when (label) and what (body). */
 const Row = ({ l, children }: { l: string; children: ReactNode }) => <span className={css.row}><span className={css.rowL}>{l}</span><span className={css.rowB}>{children}</span></span>;
 
@@ -81,7 +88,7 @@ function Effect({ d, small }: { d: CardDef; small?: boolean }) {
         <span className={css.eq}>
           {pay.kind === "money" && <Ico k="money" n={pay.n} />}
           {(pay.kind === "card" || pay.kind === "culture") && <Ico k="card" n={pay.n} c={pay.kind === "culture" ? "kultura" : undefined} />}
-          <span className={css.arrow}>➜</span>
+          <Arrow />
           {!!e.money && <Ico k="money" n={`+${e.money}`} />}
           {!!e.pp && <Ico k="pp" n={`+${e.pp}`} />}
           {!!e.poverty && <span className={css.good}><Ico k="poverty" n={minus(e.poverty)} /></span>}

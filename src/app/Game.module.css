@@ -426,18 +426,24 @@
 }
 .cost small { font-size: 0.5rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .cost b {
-  display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; font-family: var(--font-body), sans-serif; font-weight: 800; font-size: 0.78rem; line-height: 1; color: #3b2808; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 #fff3c499;
-  background: radial-gradient(circle at 35% 30%, #fff3c4 0 10%, #e0b75a 35%, #a8792a 75%, #6e4b16); box-shadow: inset 0 0 0 1.5px #7a5418, inset 0 0 0 3px #e9c878;
+  /* a struck gold coin: reeded rim, raised face, the number embossed in the metal */
+  display: grid; place-items: center; min-width: 23px; height: 23px; border-radius: 50%;
+  font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 1.05rem; line-height: 1; font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;
+  color: #8a5a14; text-shadow: 0 1px 0 #fff4c8, 0 -1px 0 #4a2f0aa0;
+  background:
+    radial-gradient(circle at 40% 32%, #fff1bd 0, #ecc867 28%, #c99a38 66%, #a87a26 74%, #0000 75%),
+    repeating-conic-gradient(#7a5418 0 7deg, #f0d27a 7deg 14deg);
+  box-shadow: inset 0 0 0 1px #6e4b16, 0 1px 3px #000a;
 }
 .cost .cardIco { width: 11px; height: 15px; border: 2px solid var(--c); box-shadow: 0 0 0 1px var(--gold); margin-right: 2px; }
 .small .cost { right: 2px; top: 2px; padding: 1px 2px 1px 2px; gap: 2px; }
-.small .cost b { min-width: 16px; height: 16px; font-size: 0.6rem; }
+.small .cost b { min-width: 17px; height: 17px; font-size: 0.8rem; }
 .small .cost .cardIco { width: 8px; height: 11px; border-width: 1.5px; }
 
 .cardText { display: flex; flex-direction: column; gap: 3px; padding: 2px 5px 0; flex: 1; }
 .small .cardText { padding: 1px 3px 0; gap: 2px; }
 /* labelled rule: WHEN on the left, WHAT on the right */
-.row { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 3px; }
+.row { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px; }
 .rowL { font-size: 0.47rem; font-weight: 700; letter-spacing: 0.1em; line-height: 1.1; text-transform: uppercase; color: var(--c); filter: brightness(0.85); }
 .rowB { min-width: 0; display: flex; }
 .small .row { grid-template-columns: 1fr; gap: 0; }
@@ -449,7 +455,7 @@
 .stack .cost { display: none; } /* already built: the build cost no longer matters */
 /* small cards wide enough (phone Imperium, big screens) keep their labels */
 .small { container-type: inline-size; }
-@container (min-width: 150px) { .small .row { grid-template-columns: 40px 1fr; gap: 3px; } .small .rowL { display: block; } .small .rowB { justify-content: flex-start; } }
+@container (min-width: 150px) { .small .row { grid-template-columns: auto 1fr; gap: 4px; } .small .rowL { display: block; } .small .rowB { justify-content: flex-start; } }
 
 /* "Jak grać": a real card with numbered brass pins and the legend beside it */
 .guide { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-start; margin-top: 8px; }
@@ -472,14 +478,14 @@
 
 /* --- card run as an equation of icons: pay ➜ get --- */
 .eq {
-  display: inline-flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 3px; padding: 1px 5px; white-space: nowrap;
-  font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 1.02rem; line-height: 1.2; color: #3b1a0e; font-variant-numeric: lining-nums;
+  display: inline-flex; align-items: center; justify-content: center; flex-wrap: nowrap; gap: 2px; padding: 1px 4px; white-space: nowrap;
+  font-family: var(--font-display), Georgia, serif; font-weight: 700; font-size: 0.98rem; line-height: 1.2; color: #3b1a0e; font-variant-numeric: lining-nums;
   background: linear-gradient(180deg, #fff8e8, #efe0bf); border: 1px solid #c9a24a99; border-radius: 4px; box-shadow: inset 0 0 0 2px #fff8e8;
 }
 .res { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
 .res .ico, .res .cardIco { width: 1em !important; height: 1em !important; }
 .res .cardIco { width: 0.74em !important; }
-.arrow { color: #8a6420; font-size: 0.85em; }
+.arrow { width: 1.1em; height: 0.55em; flex: none; color: #9a6a1e; filter: drop-shadow(0 1px 0 #fff6d8) drop-shadow(0 -0.5px 0 #5a3a0e66); }
 .flips, .effNote { font-size: 0.56rem; letter-spacing: 0.02em; color: #6b5a48; text-align: center; }
 .flipMark { color: #7a5a24; font-size: 0.9em; }
 .perm { font-size: 0.7rem; font-weight: 600; line-height: 1.2; color: #3b1a0e; }
