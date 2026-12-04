@@ -426,12 +426,12 @@
 }
 .cost small { font-size: 0.5rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
 .cost b {
-  display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; font-family: var(--font-display); font-size: 0.95rem; color: #3b2808;
+  display: grid; place-items: center; min-width: 21px; height: 21px; border-radius: 50%; font-family: var(--font-body), sans-serif; font-weight: 800; font-size: 0.78rem; line-height: 1; color: #3b2808; font-variant-numeric: lining-nums tabular-nums; text-shadow: 0 1px 0 #fff3c499;
   background: radial-gradient(circle at 35% 30%, #fff3c4 0 10%, #e0b75a 35%, #a8792a 75%, #6e4b16); box-shadow: inset 0 0 0 1.5px #7a5418, inset 0 0 0 3px #e9c878;
 }
 .cost .cardIco { width: 11px; height: 15px; border: 2px solid var(--c); box-shadow: 0 0 0 1px var(--gold); margin-right: 2px; }
 .small .cost { right: 2px; top: 2px; padding: 1px 2px 1px 2px; gap: 2px; }
-.small .cost b { min-width: 16px; height: 16px; font-size: 0.72rem; }
+.small .cost b { min-width: 16px; height: 16px; font-size: 0.6rem; }
 .small .cost .cardIco { width: 8px; height: 11px; border-width: 1.5px; }
 
 .cardText { display: flex; flex-direction: column; gap: 3px; padding: 2px 5px 0; flex: 1; }
